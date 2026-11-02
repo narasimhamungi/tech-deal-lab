@@ -1,0 +1,66 @@
+# LBO assumptions. Every value here becomes a blue input cell in the
+# workbook's Inputs sheet; the model itself is formulas only.
+# $ amounts in millions. Rates and percentages as fractions.
+
+transaction:
+  offer_premium: 0.30            # over the last close in the snapshot (precedent median premium is in the Precedents sheet)
+  advisory_fees_pct_ev: 0.015    # M&A, legal and other deal costs, expensed at close
+  financing_fees_pct_debt: 0.025 # arrangement fees and OID on the funded debt, capitalised
+  financing_fee_amortisation_years: 7
+  minimum_cash: 250
+  cash_yield: 0.030
+  tax_rate: 0.25
+  exit_multiple: entry           # "entry" = exit at the entry EV / PF EBITDA multiple; or a number
+  management_incentive_pct: 0.10 # management's share of the equity gain at exit
+  holding_period_years: 5
+
+financing:
+  base_rate: [0.0375, 0.0375, 0.0375, 0.0375, 0.0375]  # SOFR assumption by year; replace with the forward curve
+  revolver: {commitment: 500, spread: 0.0300, commitment_fee: 0.00375}
+  term_loan_b: {multiple_of_pf_ebitda: 4.5, spread: 0.0325, amortization_pct: 0.01, cash_sweep_pct: 0.75}
+  senior_notes: {multiple_of_pf_ebitda: 1.5, coupon: 0.0775}
+
+covenant:
+  # Maximum net leverage (net debt / PF EBITDA) tested at each year end. The
+  # opening level gives a fixed EBITDA cushion to closing leverage, rounded
+  # to 0.25x, then steps down each year.
+  ebitda_cushion: 0.30
+  annual_step_down: 0.50
+
+refinancing:
+  # Refi case: downside operations, and at the start of refi_year the term
+  # loan is amended: wider margin, an amendment fee and a covenant reset.
+  refi_year: 3
+  spread_step_up: 0.0300
+  fee_pct: 0.020
+  covenant_reset: 1.00
+
+cases:
+  # Adj. EBITDA margin is the change versus the LTM margin, so the case stays
+  # meaningful whatever the starting margin is.
+  base:
+    label: Base
+    revenue_growth: [0.070, 0.070, 0.065, 0.060, 0.060]
+    margin_change_vs_ltm: [0.015, 0.030, 0.045, 0.055, 0.060]
+    refinancing: false
+  downside:
+    label: Downside
+    revenue_growth: [0.020, 0.000, 0.010, 0.020, 0.030]
+    margin_change_vs_ltm: [-0.030, -0.050, -0.040, -0.030, -0.020]
+    refinancing: false
+  refi:
+    label: Downside + amendment
+    operations_from: downside
+    refinancing: true
+
+operating:
+  # Applied in every case.
+  cash_comp_pct_revenue: 0.05    # stock comp replaced with cash after the take-private
+  d_and_a_pct_revenue: 0.040
+  capex_pct_revenue: 0.030       # including capitalised software
+  nwc_pct_of_revenue_change: -0.20   # deferred revenue: growth releases cash
+
+sensitivity:
+  multiple_steps: [-2.0, -1.0, 0.0, 1.0, 2.0]     # around the entry and exit multiples
+  tlb_multiple_steps: [-1.0, -0.5, 0.0, 0.5, 1.0] # around the term loan multiple
+  lbo_irr_band: [0.20, 0.25]                      # IRR range for the LBO bar of the football field

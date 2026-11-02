@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tech-deal-lab"
+version = "0.1.0"
+description = "Software comps and precedents from SEC EDGAR, a formula-driven Excel LBO with a Python replica, merger consequences and an IC memo"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+dependencies = [
+    "requests>=2.31",
+    "pandas>=2.2",
+    "numpy>=1.26",
+    "openpyxl>=3.1",
+    "matplotlib>=3.8",
+    "PyYAML>=6.0",
+    "python-dotenv>=1.0",
+    "reportlab>=4.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "pypdf>=4.0"]
+windows-excel = ["pywin32>=306; platform_system == 'Windows'"]
+
+[project.scripts]
+techdeal = "techdeal.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["recalc: needs LibreOffice (or Excel on Windows) to recalculate the workbook"]
+# Recalculating with Excel on Windows raises and handles RPC_E_DISCONNECTED inside COM as Excel shuts down.
+# pytest's faulthandler would print that as a "Windows fatal exception" even though every test passes.
+addopts = "-p no:faulthandler"

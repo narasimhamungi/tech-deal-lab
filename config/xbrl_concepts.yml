@@ -1,0 +1,32 @@
+# US-GAAP concept fallback chains. For each period the first concept in the
+# chain that has a value wins, so a company that switched tags (for example
+# from Revenues to RevenueFromContractWithCustomerExcludingAssessedTax after
+# ASC 606) still yields one continuous series.
+duration:
+  revenue: [RevenueFromContractWithCustomerExcludingAssessedTax, Revenues, SalesRevenueNet,
+            RevenueFromContractWithCustomerIncludingAssessedTax]
+  cost_of_revenue: [CostOfRevenue, CostOfGoodsAndServicesSold]
+  gross_profit: [GrossProfit]
+  operating_income: [OperatingIncomeLoss]
+  net_income: [NetIncomeLoss, ProfitLoss]
+  d_and_a: [DepreciationDepletionAndAmortization, DepreciationAmortizationAndAccretionNet, DepreciationAndAmortization,
+            DepreciationAmortizationAndOther]
+  sbc: [ShareBasedCompensation, AllocatedShareBasedCompensationExpense]
+  cfo: [NetCashProvidedByUsedInOperatingActivities, NetCashProvidedByUsedInOperatingActivitiesContinuingOperations]
+  capex: [PaymentsToAcquirePropertyPlantAndEquipment, PaymentsToAcquireProductiveAssets]
+  capitalized_software: [PaymentsToDevelopSoftware, PaymentsForSoftware]
+  interest_expense: [InterestExpense, InterestExpenseNonoperating, InterestExpenseDebt]
+  income_tax: [IncomeTaxExpenseBenefit]
+  diluted_shares_weighted: [WeightedAverageNumberOfDilutedSharesOutstanding]
+instant:
+  cash: [CashAndCashEquivalentsAtCarryingValue, CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents]
+  st_investments: [ShortTermInvestments, MarketableSecuritiesCurrent, AvailableForSaleSecuritiesDebtSecuritiesCurrent]
+  debt_total: [LongTermDebt, DebtInstrumentCarryingAmount, DebtLongtermAndShorttermCombinedAmount]
+  debt_current: [LongTermDebtCurrent, ConvertibleNotesPayableCurrent, ConvertibleDebtCurrent, DebtCurrent]
+  debt_noncurrent: [LongTermDebtNoncurrent, ConvertibleDebtNoncurrent, ConvertibleNotesPayableNoncurrent,
+                    SeniorNotesNoncurrent, LongTermNotesPayable]
+  total_assets: [Assets]
+  total_liabilities: [Liabilities]
+  equity: [StockholdersEquity, StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest]
+dei_instant:
+  shares_outstanding: [EntityCommonStockSharesOutstanding]

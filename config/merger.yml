@@ -1,0 +1,15 @@
+# Merger consequences: the strategic acquirer in universe.yml buys the
+# target at the LBO offer price. $ in millions.
+#
+# EPS basis: LTM pre-tax income taxed at one normalised rate for both
+# companies. Reported net income can carry one-off tax items (a released
+# valuation allowance, for example) that would distort accretion.
+stock_consideration_pct: 0.50    # remainder paid in cash funded with new debt
+new_debt_rate: 0.055
+synergies_run_rate: 300          # pre-tax, full run rate assumed in year 1
+intangibles_pct_of_price: 0.25   # purchase price allocated to amortisable intangibles
+intangibles_life_years: 8
+tax_rate: 0.25
+sensitivity:
+  stock_pct: [0.0, 0.25, 0.50, 0.75, 1.0]
+  synergies: [0, 150, 300, 450, 600]

@@ -1,0 +1,23 @@
+# Comparable universe for the LBO target. All are US SEC filers (10-K/10-Q),
+# so every figure can be pulled from EDGAR's XBRL company facts.
+target: DOCU          # DocuSign: LBO subject (agreement-management SaaS)
+acquirer: CRM         # Salesforce: strategic buyer used in the merger-consequences module
+comps:
+  - CRM   # Salesforce
+  - ADBE  # Adobe
+  - NOW   # ServiceNow
+  - WDAY  # Workday
+  - INTU  # Intuit
+  - ADSK  # Autodesk
+  - TEAM  # Atlassian
+  - DDOG  # Datadog
+  - SNOW  # Snowflake
+  - HUBS  # HubSpot
+  - ZM    # Zoom Communications
+  - DBX   # Dropbox
+  - BOX   # Box
+  - OKTA  # Okta
+  - MDB   # MongoDB
+  - PTC   # PTC
+  - TYL   # Tyler Technologies
+  - MANH  # Manhattan Associates

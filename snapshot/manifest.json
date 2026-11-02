@@ -1,0 +1,46 @@
+{
+ "as_of": "2026-11-01",
+ "created_at": "2026-11-01T19:12:57+00:00",
+ "synthetic": false,
+ "sources": {
+  "filings": "SEC EDGAR XBRL company facts (data.sec.gov/api/xbrl/companyfacts)",
+  "prices": [
+   "Yahoo chart API"
+  ],
+  "precedent_terms": "config/precedents.csv (announcement URLs per deal)"
+ },
+ "counts": {
+  "companies": 19,
+  "precedents": 20
+ },
+ "problems": [],
+ "universe": {
+  "target": "DOCU",
+  "acquirer": "CRM",
+  "comps": [
+   "CRM",
+   "ADBE",
+   "NOW",
+   "WDAY",
+   "INTU",
+   "ADSK",
+   "TEAM",
+   "DDOG",
+   "SNOW",
+   "HUBS",
+   "ZM",
+   "DBX",
+   "BOX",
+   "OKTA",
+   "MDB",
+   "PTC",
+   "TYL",
+   "MANH"
+  ]
+ },
+ "sha256": {
+  "companies.json": "5c1e35a4371cda3bde3739d52c023d362cfa0a0b9dce06568382fe3efb02a970",
+  "prices.json": "8293c9795839e54beb2bf97b5f86c3633fbaf2814150cedd8d65034afb75706c",
+  "precedents.json": "efea4c70ea00ae5625bfef6ead45ed9c5f93827df3511c61e54b164fca2a1be4"
+ }
+}
