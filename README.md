@@ -1,18 +1,29 @@
-# tech-deal-lab
+# DocuSign take-private LBO
 
-A take-private LBO of a listed B2B software company, built the way a deal team would check it: trading comps and precedent transactions pulled from SEC filings, a formula-driven Excel model with downside, covenant and refinancing cases, an independent Python replica that must agree with the workbook to the cent, merger consequences for a strategic buyer, and a six-page investment committee memo.
+A take-private LBO of DocuSign, checked the way a deal team would check it. Trading comps and precedent transactions come from SEC filings. The LBO is a formula-driven Excel model with base, downside and covenant-amendment cases, and a separate Python version has to agree with the workbook cell for cell. A merger case covers Salesforce as the strategic buyer, and a six-page investment committee memo sets out the recommendation.
 
-The subject is DocuSign (DOCU); the strategic alternative is Salesforce (CRM). Both are set in `config/universe.yml` and can be changed.
+The deal is hypothetical: no bid exists. The target and the strategic buyer are set in `config/universe.yml` and can be changed.
 
-## Problem
+[![One-page overview](docs/overview.png)](docs/overview.pdf)
 
-Software take-privates are priced off two things public data handles badly: adjusted EBITDA that adds back stock-based compensation, and precedent multiples that are usually quoted from paid databases. A sponsor cannot add back stock comp that it will have to replace with cash, and a precedent multiple computed from restated or later numbers flatters the comparison. The question for the model is whether a sponsor can pay a market premium for DocuSign and still earn a 20-25% return once both are handled honestly.
+## What it found
 
-## Why it matters
+A hypothetical take-private of DocuSign (DOCU) at a 30% premium: $106.82 a share against $82.17 on 2026-10-30, financials to the quarter ended 2026-07-31, from a snapshot taken 2026-11-01. It illustrates the method; no bid exists. The figures below are in `outputs/summary.md`, every number the memo uses is in `outputs/facts.json`, and the memo is `outputs/ic_memo.pdf`.
 
-Fourteen of the 20 software deals in `config/precedents.csv` (2021-2025) are sponsor take-privates, from Medallia and Citrix to Smartsheet and Dayforce. In deals like these the financing, the covenant package and the stock-comp treatment decide whether the returns work. An analyst who can rebuild the numbers from filings, rather than from a terminal, can check any of them.
+- **The memo recommends against paying $106.82.** The base case returns 14.7% (1.99x) against a 20% hurdle. A 20% return supports $90.68 (a 10% premium); 25% supports $79.13, below the unaffected price.
+- **Stock comp changes the answer.** It is 18.0% of revenue. Replacing 5% of revenue with cash takes the margin from 33.6% (adjusted) to 28.6%, so the 17.8x entry multiple on adjusted EBITDA is 20.9x on the EBITDA that debt is sized on. Each further point of revenue paid in cash costs 0.9 points of IRR.
+- **The return is EBITDA growth.** In the base case 89% of the sponsor's equity gain comes from EBITDA growth at a constant multiple and 25% from debt paydown; fees take 3% and the management incentive 11%. The exit multiple equals the entry multiple by default, so multiple expansion adds nothing.
+- **Leverage barely helps.** Total debt of 5.0x to 7.0x PF EBITDA moves IRR from 14.2% to 15.2%, about half a point per turn, against a term loan at 7.0% and notes at 7.75%.
+- **The downside is a weak return, not a loss.** With growth of 0-3% and margins up to five points below LTM, IRR is 1.6% (1.08x) and net leverage peaks at 6.1x. The covenant is not breached; headroom bottoms at 21% in year 2. It breaks only if the downside's shortfall against the base case is 1.39 times as deep, in year 3 at a PF margin of 21.3% (`breach_point` in `lbo/model.py`, which re-runs the cross-checked model). The covenant itself is an assumption (a 30% cushion to closing leverage). The amendment case (term loan margin +300 bps, a 2% fee and a covenant reset in year 3) prices an amendment this downside does not need: it lowers IRR to 1.2%.
+- **On revenue multiples the offer looks cheap against precedents, and how cheap depends on which deals count.** 6.0x LTM revenue against a median of 6.6x for 18 trading comparables and 6.9x for the 12 precedents that reconcile to their announced value. The 8 that do not reconcile all fall short of their announced value (by 11% to 33%), the pattern of share counts that miss options, RSUs and convertibles at the offer price, and they are the richer deals: at announced values all 20 have a median of 9.1x, and the 8 alone 11.3x. The 30% premium compares with a 32% median stated premium (17 deals). Across the comps, EV/revenue rises 0.37x per point of growth (R-squared 0.41), which puts DOCU at 5.2x on its 8.6% growth against 4.6x unaffected.
+- **As a strategic deal it is dilutive.** Salesforce paying half in stock and half in cash, with an assumed $300m of synergies, is 8.8% dilutive to EPS; zero accretion needs $1,451m of pre-tax synergies.
+- **The workbook and the Python replica agree.** After recalculation in Excel, 1,345 cells compared with zero mismatches and zero workbook check errors; base, downside and amendment IRRs match to four decimal places (14.70%, 1.56%, 1.20%).
 
-## What was built
+**Limits.** Eight of the 20 precedents (PFPT-2021, MDLA-2021, SAIL-2022, COUP-2022, XM-2023, AYX-2023, HCP-2024, ALTR-2024) do not reconcile within 10% of their announced value and are left out of the quartiles; a treasury-method fully diluted share count from each target's option and RSU disclosures would bring them in, and is not built. Precedent EV/EBITDA is not usable here: its 75th percentile is 107.7x, because the targets had little EBITDA, so the football field marks that bar as off scale. Operating cases, the covenant, the 5% cash-comp replacement, the $300m synergies and the base rate are assumptions in `config/`, not sourced figures. Sponsor equity is $15.0bn (71% of sources); the model does not test whether equity of that size is financeable.
+
+The same workbook-against-Python cross-check also runs on the synthetic snapshot (`techdeal build --synthetic`), which needs no network.
+
+## What is in it
 
 | Component | What it does |
 |---|---|
@@ -32,7 +43,7 @@ Fourteen of the 20 software deals in `config/precedents.csv` (2021-2025) are spo
 - **No Capital IQ, FactSet, PitchBook or Mergermarket data.** Multiples are computed, not looked up.
 - **Stack:** Python 3.11+, pandas, openpyxl, LibreOffice (or Excel on Windows) to recalculate, matplotlib, reportlab, pytest.
 
-## Methodology
+## How it works
 
 **LTM from filings.** For each line item the first concept in a fallback chain that reports a period wins (companies switch tags, for example to `RevenueFromContractWithCustomerExcludingAssessedTax` after ASC 606). LTM is the latest fiscal year, or year-to-date plus the last fiscal year minus the prior year-to-date, or the sum of four quarters. Within a period the latest filing wins, so restatements apply.
 
@@ -54,34 +65,7 @@ Fourteen of the 20 software deals in `config/precedents.csv` (2021-2025) are spo
 
 **Checks.** The Checks sheet totals structural tests for every model copy: balance sheet balances each year, sources equal uses, no negative debt, revolver within its commitment, Excel's IRR equals MOIC^(1/5) - 1, the sensitivity centre equals the base case, every precedent has a source. Business warnings (covenant breaches, revolver draws, cash below minimum) are listed separately as flags.
 
-## Key findings
-
-A hypothetical take-private of DocuSign (DOCU) at a 30% premium: $106.82 a share against $82.17 on 2026-10-30, financials to the quarter ended 2026-07-31, from a snapshot taken 2026-11-01. It illustrates the method; no bid exists. The figures below are in `outputs/summary.md`, every number the memo uses is in `outputs/facts.json`, and the memo is `outputs/ic_memo.pdf`.
-
-- **The memo recommends against paying $106.82.** The base case returns 14.7% (1.99x) against a 20% hurdle. A 20% return supports $90.68 (a 10% premium); 25% supports $79.13, below the unaffected price.
-- **Stock comp changes the answer.** It is 18.0% of revenue. Replacing 5% of revenue with cash takes the margin from 33.6% (adjusted) to 28.6%, so the 17.8x entry multiple on adjusted EBITDA is 20.9x on the EBITDA that debt is sized on. Each further point of revenue paid in cash costs 0.9 points of IRR.
-- **The return is EBITDA growth.** In the base case 89% of the sponsor's equity gain comes from EBITDA growth at a constant multiple and 25% from debt paydown; fees take 3% and the management incentive 11%. The exit multiple equals the entry multiple by default, so multiple expansion adds nothing.
-- **Leverage barely helps.** Total debt of 5.0x to 7.0x PF EBITDA moves IRR from 14.2% to 15.2%, about half a point per turn, against a term loan at 7.0% and notes at 7.75%.
-- **The downside is a weak return, not a loss.** With growth of 0-3% and margins up to five points below LTM, IRR is 1.6% (1.08x) and net leverage peaks at 6.1x. The covenant is not breached; headroom bottoms at 21% in year 2. It breaks only if the downside's shortfall against the base case is 1.39 times as deep, in year 3 at a PF margin of 21.3% (`breach_point` in `lbo/model.py`, which re-runs the cross-checked model). The covenant itself is an assumption (a 30% cushion to closing leverage). The amendment case (term loan margin +300 bps, a 2% fee and a covenant reset in year 3) prices an amendment this downside does not need: it lowers IRR to 1.2%.
-- **On revenue multiples the offer looks cheap against precedents, and how cheap depends on which deals count.** 6.0x LTM revenue against a median of 6.6x for 18 trading comparables and 6.9x for the 12 precedents that reconcile to their announced value. The 8 that do not reconcile all fall short of their announced value (by 11% to 33%), the pattern of share counts that miss options, RSUs and convertibles at the offer price, and they are the richer deals: at announced values all 20 have a median of 9.1x, and the 8 alone 11.3x. The 30% premium compares with a 32% median stated premium (17 deals). Across the comps, EV/revenue rises 0.37x per point of growth (R-squared 0.41), which puts DOCU at 5.2x on its 8.6% growth against 4.6x unaffected.
-- **As a strategic deal it is dilutive.** Salesforce paying half in stock and half in cash, with an assumed $300m of synergies, is 8.8% dilutive to EPS; zero accretion needs $1,451m of pre-tax synergies.
-- **The workbook and the Python replica agree.** After recalculation in Excel, 1,345 cells compared with zero mismatches and zero workbook check errors; base, downside and amendment IRRs match to four decimal places (14.70%, 1.56%, 1.20%).
-
-**Limits.** Eight of the 20 precedents (PFPT-2021, MDLA-2021, SAIL-2022, COUP-2022, XM-2023, AYX-2023, HCP-2024, ALTR-2024) do not reconcile within 10% of their announced value and are left out of the quartiles; a treasury-method fully diluted share count from each target's option and RSU disclosures would bring them in, and is not built. Precedent EV/EBITDA is not usable here: its 75th percentile is 107.7x, because the targets had little EBITDA, so the football field marks that bar as off scale. Operating cases, the covenant, the 5% cash-comp replacement, the $300m synergies and the base rate are assumptions in `config/`, not sourced figures. Sponsor equity is $15.0bn (71% of sources); the model does not test whether equity of that size is financeable.
-
-The same workbook-against-Python cross-check also runs on the synthetic snapshot (`techdeal build --synthetic`), which needs no network.
-
-## Insight demonstrated
-
-- Stock comp is a cost: valuing a software LBO on EBITDA that adds it back overstates both debt capacity and exit value.
-- Precedent multiples need a point-in-time cut and a reconciliation to the announced value before they are worth a median.
-- A model is only as good as its check: an independent replica that must match the workbook cell by cell catches the formula errors a green "no #REF!" scan cannot.
-
-## Employer takeaway
-
-Relevant to investment banking (M&A, leveraged finance), private equity and private credit: a full LBO with financing structure, covenant analysis and special situations, valuation from primary sources rather than a data terminal, and the merger maths a strategic buyer would run, delivered as an auditable workbook and an IC memo.
-
-## Quick start
+## Run it
 
 ```bash
 python -m venv .venv && . .venv/bin/activate        # Windows: .venv\Scripts\activate
@@ -90,12 +74,13 @@ cp .env.example .env                                 # set TECHDEAL_SEC_USER_AGE
 techdeal validate-config
 techdeal snapshot                                    # filings and prices into snapshot/
 techdeal build                                       # workbook, recalculation, cross-check, charts, memo into outputs/
+python scripts/build_overview.py                     # the one-page overview in docs/
 pytest
 ```
 
 `techdeal build --synthetic` runs the whole pipeline offline on invented data (output in `outputs/synthetic/`, marked SYNTHETIC on every page). Recalculation needs LibreOffice (`soffice`) or, on Windows, Excel with `pip install pywin32`; `--no-recalc` builds the workbook without the cross-check.
 
-## Repository layout
+## Layout
 
 ```
 config/          universe, XBRL concept chains, LBO and merger assumptions, precedents.csv
