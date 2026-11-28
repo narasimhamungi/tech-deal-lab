@@ -8,7 +8,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from _page import AXIS, BAD, BLUE, GRID, INK2, M, ORANGE, W, Page
+from _page import AXIS, BAD, BLUE, INK2, M, ORANGE, W, Page
 
 ROOT = Path(__file__).resolve().parents[1]
 REPO_URL = "github.com/narasimhamungi/docusign-lbo"
@@ -52,8 +52,10 @@ def main() -> None:
     ax.text(tx["offer"] + 2, len(rows) - 0.35, f"offer ${tx['offer']:.0f}", color=INK2, fontsize=6.2)
     ax.text(t["price"] - 2, len(rows) - 0.35, f"unaffected ${t['price']:.0f}", color=INK2, fontsize=6.2, ha="right")
     ax.set_yticks(range(len(rows)), [r["method"].replace("Trading comps: ", "Comps: ") for r in rows], fontsize=6.4)
-    ax.set_xlim(0, cap + 40); ax.set_ylim(-0.6, len(rows) + 0.2)
-    ax.tick_params(axis="y", length=0); ax.spines["left"].set_visible(False)
+    ax.set_xlim(0, cap + 40)
+    ax.set_ylim(-0.6, len(rows) + 0.2)
+    ax.tick_params(axis="y", length=0)
+    ax.spines["left"].set_visible(False)
     y2 = y + 13 + 50 + 14
 
     # leverage vs covenant
@@ -66,7 +68,9 @@ def main() -> None:
     a2.text(5.1, cov[-1], "covenant", color=INK2, fontsize=6.2, va="center")
     a2.text(5.1, base["rows"]["net_leverage"][-1], "base", color=INK2, fontsize=6.2, va="center")
     a2.text(5.1, down["rows"]["net_leverage"][-1], "downside", color=INK2, fontsize=6.2, va="center")
-    a2.set_xticks(yrs, ["close"] + [f"Y{i}" for i in yrs[1:]]); a2.set_ylim(0, 9); a2.set_xlim(-0.3, 6.2)
+    a2.set_xticks(yrs, ["close"] + [f"Y{i}" for i in yrs[1:]])
+    a2.set_ylim(0, 9)
+    a2.set_xlim(-0.3, 6.2)
 
     # where the equity gain comes from
     a3 = p.chart(118, y2, W - M - 118, 42, "Where the sponsor's gain comes from ($bn)")

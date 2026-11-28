@@ -25,15 +25,18 @@ class Page:
     def __init__(self, title: str, subtitle: str, title_size: float = 15):
         self.fig = plt.figure(figsize=(W / 25.4, H / 25.4))
         self.fig.text(M / W, 1 - 13 / H, title, fontsize=title_size, weight="bold", va="top")
-        self.fig.text(M / W, 1 - 21 / H, "\n".join(textwrap.wrap(subtitle, 118)), fontsize=8,
-                      color=INK2, va="top", linespacing=1.35)
+        lines = textwrap.wrap(subtitle, 118)
+        self.fig.text(M / W, 1 - 21 / H, "\n".join(lines), fontsize=8, color=INK2, va="top", linespacing=1.35)
+        self.y0 = 21 + 4.2 * len(lines) + 2.5  # first free y below the subtitle
 
     def _ax(self, x, y, w, h):
         return self.fig.add_axes([x / W, 1 - (y + h) / H, w / W, h / H])
 
     def flow(self, steps: list[str], y: float, h: float = 17, size: float = 6.8) -> float:
         ax = self._ax(M, y, W - 2 * M, h)
-        ax.set_xlim(0, len(steps)); ax.set_ylim(0, 1); ax.axis("off")
+        ax.set_xlim(0, len(steps))
+        ax.set_ylim(0, 1)
+        ax.axis("off")
         for i, s in enumerate(steps):
             ax.add_patch(FancyBboxPatch((i + 0.06, 0.06), 0.80, 0.88, boxstyle="round,pad=0,rounding_size=0.06",
                                         fc="#eef5fd", ec="#b6d5f8", lw=0.6))
@@ -47,7 +50,8 @@ class Page:
         n = len(items)
         tw = (W - 2 * M - 4 * (n - 1)) / n
         for i, (v, lab) in enumerate(items):
-            t = self._ax(M + i * (tw + 4), y, tw, h); t.axis("off")
+            t = self._ax(M + i * (tw + 4), y, tw, h)
+            t.axis("off")
             t.add_patch(FancyBboxPatch((0, 0), 1, 1, boxstyle="round,pad=0,rounding_size=0.05", fc="#f9f9f9",
                                        ec=GRID, lw=0.6, transform=t.transAxes))
             t.text(0.07, 0.70, v, fontsize=13 if len(v) < 14 else 11, weight="bold", va="center",
@@ -76,7 +80,9 @@ class Page:
         """cols: (header, x offset mm, 'l' or 'r'). Returns the y below the table."""
         w = W - M - x
         ax = self._ax(x, y, w, row_h * (len(rows) + 1) + 1)
-        ax.set_xlim(0, w); ax.set_ylim(row_h * (len(rows) + 1) + 1, 0); ax.axis("off")
+        ax.set_xlim(0, w)
+        ax.set_ylim(row_h * (len(rows) + 1) + 1, 0)
+        ax.axis("off")
         for head, cx, al in cols:
             ax.text(cx, row_h / 2, head, fontsize=size, color=INK2, va="center", ha="right" if al == "r" else "left")
         ax.plot([0, w], [row_h, row_h], color=GRID, lw=0.6)
@@ -102,7 +108,7 @@ class Page:
 
     def save(self, docs: Path) -> None:
         docs.mkdir(exist_ok=True)
-        self.fig.savefig(docs / "overview.pdf")
+        self.fig.savefig(docs / "overview.pdf", metadata={"CreationDate": None})
         self.fig.savefig(docs / "overview.png", dpi=150)
         plt.close(self.fig)
         print(f"wrote {docs / 'overview.pdf'} and overview.png")
